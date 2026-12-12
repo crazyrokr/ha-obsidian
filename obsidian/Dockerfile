@@ -1,4 +1,4 @@
-FROM lscr.io/linuxserver/obsidian:v1.15.1-ls154@sha256:b46ff12bcb8a63900700265bb995f0e2e17f618a1afecabf6c217da13c6e9a84
+FROM lscr.io/linuxserver/obsidian:v1.15.1-ls156@sha256:de893836695a2233d2902c110dfff5980ca3d981f67c9425e901257135677803
 
 RUN mkdir /share
 COPY root /
