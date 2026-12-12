@@ -28,13 +28,13 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: crazyrokr/gha-workflows/ha-addon-auto-locker@c03d56f69b5ae10ccfee1afaa56bce98e3a696ae # master
+      - uses: crazyrokr/gha-workflows/ha-addon-auto-locker@ea144c27b7eb77236d3909e3f15ea6949dba50ad # master
         with:
           branch: ${{ github.event.inputs.branch }}
           lookup_sources: Dockerfile
   run-builder:
     needs: auto-lock
-    uses: crazyrokr/gha-workflows/.github/workflows/ha-addon-cicd.yaml@c03d56f69b5ae10ccfee1afaa56bce98e3a696ae # master
+    uses: crazyrokr/gha-workflows/.github/workflows/ha-addon-cicd.yaml@ea144c27b7eb77236d3909e3f15ea6949dba50ad # master
     secrets: inherit
     permissions:
       contents: read
