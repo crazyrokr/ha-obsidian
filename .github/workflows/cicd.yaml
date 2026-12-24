@@ -40,3 +40,9 @@ jobs:
       contents: read
       id-token: write
       packages: write
+  e2e:
+    name: Docker e2e
+    if: github.event_name == 'pull_request'
+    uses: crazyrokr/gha-workflows/.github/workflows/ha-app-e2e.yaml@ea144c27b7eb77236d3909e3f15ea6949dba50ad # master
+    permissions:
+      contents: read
