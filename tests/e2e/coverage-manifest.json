@@ -1,0 +1,18 @@
+{
+  "features": [
+    "webui",
+    "ingress",
+    "port:3000/tcp",
+    "port:3001/tcp",
+    "port:8082/tcp",
+    "map:app_config:/config",
+    "map:share:/share",
+    "open-url",
+    "theme-sync"
+  ],
+  "external_deps": [
+    "map:app_config:/config",
+    "map:share:/share",
+    "ha-supervisor-api"
+  ]
+}

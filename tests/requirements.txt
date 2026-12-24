@@ -1,0 +1,3 @@
+pytest>=8.0
+PyYAML>=6.0
+ha-app-e2e @ git+https://github.com/crazyrokr/gha-workflows.git@ea144c27b7eb77236d3909e3f15ea6949dba50ad#subdirectory=ha-app-e2e
