@@ -1,0 +1,71 @@
+---
+name: Renovate auto-release
+
+# Releases the obsidian add-on automatically when Renovate PRs are green, by
+# calling the ha-addon-auto-release reusable workflow from
+# crazyrokr/gha-workflows (gate -> prepare -> e2e -> publish -> finish).
+# See that repo's README for the full onboarding guide.
+#
+# Default-branch caveat: GitHub only evaluates workflow_run and schedule
+# triggers from workflow files present on the repository's DEFAULT branch.
+# For this repo that is currently `develop`, so this file must live on
+# `develop` for the triggers to fire at all. The release itself targets
+# `master` (the base-branch input below) — the branch whose pushes the CI/CD
+# workflow publishes.
+#
+# Inert until onboarded: the job is skipped while the RELEASE_APP_ID
+# repository variable is unset, so the hourly schedule stays green before the
+# release GitHub App is configured. Onboarding = set the RELEASE_APP_ID
+# variable and the RELEASE_APP_PRIVATE_KEY secret (plus the App-side setup
+# described in the gha-workflows README).
+#
+# The SHA pin below is deliberate: it must be updated whenever the reusable
+# workflow changes, and re-pinned if the branch it points at lands via
+# squash-merge.
+
+on:
+  # zizmor: ignore[dangerous-triggers]
+  # Justified: workflow_run here only ever fires from this repo's own "CI/CD"
+  # workflow, which runs only on this repo's own branches (Renovate branches
+  # included) — no fork-authored code executes in the triggering run, so the
+  # event payload cannot be attacker-authored. The callee mints its own App
+  # installation token for every write, and this caller's GITHUB_TOKEN holds
+  # no write scopes, so a poisoned event buys an attacker nothing.
+  workflow_run:
+    workflows: ["CI/CD"]
+    types: [completed]
+  schedule:
+    # Load-bearing, not a backstop: Renovate's own status-context flips
+    # (e.g. renovate/stability-days pending -> green) fire no workflow_run,
+    # so without the schedule a fully green batch could go unreleased.
+    - cron: "17 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  auto-release:
+    # vars.RELEASE_APP_ID != '' keeps the whole workflow inert (skipped, green)
+    # until the release App is configured for this repo; see the header.
+    if: >-
+      vars.RELEASE_APP_ID != ''
+      && (github.event_name != 'workflow_run'
+          || (github.event.workflow_run.conclusion == 'success'
+              && github.event.workflow_run.event == 'pull_request'))
+    uses: crazyrokr/gha-workflows/.github/workflows/ha-addon-auto-release.yaml@88791c8286d3b645dc228748808c39e3b9934a06 # renovate-auto-release
+    with:
+      addon: obsidian
+      dependency-regex: '^lscr\.io/linuxserver/|^ghcr\.io/hassio-addons/'
+      min-pr-count: 1
+      base-branch: master
+      cicd-workflow: "CI/CD"
+      app-id: ${{ vars.RELEASE_APP_ID }}
+    permissions:
+      # writes go through the App installation token the callee mints per job;
+      # this job's GITHUB_TOKEN stays read-only
+      contents: read
+      checks: read
+      statuses: read
+    secrets:
+      RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
